@@ -70,8 +70,8 @@ tags:
    - 修图轮椅 V7 选 `Gemini 生图格式` + `标准 Bearer`，拉取模型后可在 `nano-banana-3`、`nano-banana-2.1`、`nano-banana-2-lite` 之间直接切换；
 3. 需要的话在面板里勾一下 **「开机自动静默启动」**，以后开机缩在托盘里，打开修图软件直接跑。
 
-仓库地址：[arr1chino/FlowBridge](https://github.com/arr1chino/FlowBridge)
-绿色免装包下载：[GitHub Releases](https://github.com/arr1chino/FlowBridge/releases)
+仓库地址：[17-xvii/FlowBridge](https://github.com/17-xvii/FlowBridge)
+绿色免装包下载：[GitHub Releases](https://github.com/17-xvii/FlowBridge/releases)
 
 ## 更新日志
 

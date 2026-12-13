@@ -7,11 +7,11 @@
   "workers_dev": false,
   "routes": [{ "pattern": "blog-auth.shiq.me", "custom_domain": true }],
   "vars": {
-    "ADMIN_ORIGIN": "https://arr1chino.github.io",
+    "ADMIN_ORIGIN": "https://17-xvii.github.io",
     "AUTH_ORIGIN": "https://blog-auth.shiq.me",
-    "ALLOWED_USER": "arr1chino",
-    "SOURCE_REPO": "arr1chino/voyanissa-blog",
-    "PUBLISH_REPO": "arr1chino/arr1chino.github.io"
+    "ALLOWED_USER": "17-xvii",
+    "SOURCE_REPO": "17-xvii/voyanissa-blog",
+    "PUBLISH_REPO": "17-xvii/17-xvii.github.io"
   },
   "kv_namespaces": [{ "binding": "CMS_CONFIG", "id": "61e19c1b0e5c4a57a15e65b030404ac4" }],
   "observability": { "enabled": true, "head_sampling_rate": 1, "logs": { "enabled": true, "invocation_logs": false } }

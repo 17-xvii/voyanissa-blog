@@ -10,7 +10,7 @@ const nativeFetch=globalThis.fetch;
 afterEach(()=>{globalThis.fetch=nativeFetch;});
 async function fixture(){
   const data=new Map();
-  return {data,env:{CMS_CONFIG:{get:async key=>data.get(key)||null,put:async(key,value)=>{data.set(key,value);}},ADMIN_ORIGIN:'https://arr1chino.github.io',AUTH_ORIGIN:'https://blog-auth.shiq.me',ALLOWED_USER:'arr1chino',SOURCE_REPO:'arr1chino/voyanissa-blog',PUBLISH_REPO:'arr1chino/arr1chino.github.io',CONFIG_ENCRYPTION_KEY:base64(crypto.getRandomValues(new Uint8Array(32))),BOOTSTRAP_HASH:await digest('private-once-token'),BLOG_DEPLOY_PRIVATE_KEY:'TEST-DEPLOY-KEY',BLOG_DEPLOY_PUBLIC_KEY:'ssh-rsa TESTPUBLIC'}};
+  return {data,env:{CMS_CONFIG:{get:async key=>data.get(key)||null,put:async(key,value)=>{data.set(key,value);}},ADMIN_ORIGIN:'https://17-xvii.github.io',AUTH_ORIGIN:'https://blog-auth.shiq.me',ALLOWED_USER:'17-xvii',SOURCE_REPO:'17-xvii/voyanissa-blog',PUBLISH_REPO:'17-xvii/17-xvii.github.io',CONFIG_ENCRYPTION_KEY:base64(crypto.getRandomValues(new Uint8Array(32))),BOOTSTRAP_HASH:await digest('private-once-token'),BLOG_DEPLOY_PRIVATE_KEY:'TEST-DEPLOY-KEY',BLOG_DEPLOY_PUBLIC_KEY:'ssh-rsa TESTPUBLIC'}};
 }
 const call=(env,path,options={})=>worker.fetch(new Request('https://blog-auth.shiq.me'+path,options),env,{});
 test('setup requires the private token and same origin; configuration is encrypted',async()=>{
@@ -53,7 +53,7 @@ test('owner login configures both repositories and sends token only to the exact
    const body=options.body?JSON.parse(options.body):null;
    calls.push({endpoint,method:options.method||'GET',body});
    if(endpoint==='/login/oauth/access_token')return Response.json({access_token:'owner-access-token'});
-   if(endpoint==='/user')return Response.json({login:'arr1chino'});
+   if(endpoint==='/user')return Response.json({login:'17-xvii'});
    if(endpoint.endsWith('/actions/secrets/public-key'))return Response.json({key:base64(keys.publicKey),key_id:'key-id'});
    if(endpoint.endsWith('/actions/secrets/BLOG_DEPLOY_KEY')){
      assert.equal(new TextDecoder().decode(sealedbox.open(unbase64(body.encrypted_value),keys.publicKey,keys.secretKey)),env.BLOG_DEPLOY_PRIVATE_KEY);

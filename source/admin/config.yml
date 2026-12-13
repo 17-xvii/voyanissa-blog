@@ -1,6 +1,6 @@
 backend:
   name: github
-  repo: arr1chino/voyanissa-blog
+  repo: 17-xvii/voyanissa-blog
   branch: main
   base_url: https://blog-auth.shiq.me
   auth_endpoint: auth
@@ -11,8 +11,8 @@ backend:
     delete: 'content: delete {{collection}} "{{slug}}"'
 publish_mode: editorial_workflow
 locale: zh_Hans
-site_url: https://arr1chino.github.io
-display_url: https://arr1chino.github.io
+site_url: https://17-xvii.github.io
+display_url: https://17-xvii.github.io
 media_folder: source/img/uploads
 public_folder: /img/uploads
 slug:

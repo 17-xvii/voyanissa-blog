@@ -13,7 +13,7 @@ timezone: 'Asia/Shanghai'
 
 # URL
 ## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project'
-url: https://arr1chino.github.io
+url: https://17-xvii.github.io
 permalink: :year/:month/:day/:title/
 permalink_defaults:
 pretty_urls:
@@ -114,6 +114,6 @@ theme: butterfly
 deploy:
   type: git
   ignore_hidden: false
-  repo: git@github.com:arr1chino/arr1chino.github.io.git
+  repo: git@github.com:17-xvii/17-xvii.github.io.git
   branch: main
 

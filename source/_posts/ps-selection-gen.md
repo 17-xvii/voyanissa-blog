@@ -60,4 +60,4 @@ Photoshop 里其实是有插件能解决这件事的，但看下来基本是两�
 
 Photoshop 24.2 以上就能装：把整个包解压丢进安装目录的 `Plug-ins` 文件夹，重启 PS，菜单里会多出「增效工具 → 选区生图」。卸载就是删掉那个文件夹。
 
-仓库在这儿：[arr1chino/ps-selection-gen](https://github.com/arr1chino/ps-selection-gen)
+仓库在这儿：[17-xvii/ps-selection-gen](https://github.com/17-xvii/ps-selection-gen)
