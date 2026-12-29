@@ -1,4 +1,4 @@
-// Bound full-screen pixel work separately from camera framing and CSS dimensions.
+// 设备画质分档与像素预算：保证原神实机视觉特效（描边/Bloom/物理）与流畅帧率平衡
 export function createHeroQuality({ devicePixelRatio = 1, compact = false } = {}) {
   const maxRatio = compact ? 1.25 : 1.5;
   const pixelBudget = compact ? 900000 : 2600000;
@@ -13,7 +13,6 @@ export function createHeroQuality({ devicePixelRatio = 1, compact = false } = {}
   }
 
   function sample(intervalMs, moving) {
-    // Ignore idle 30fps, startup stalls, hidden-tab gaps and interrupted interactions.
     if (!moving || intervalMs > 100 || intervalMs < 8) {
       samples = slow = total = 0;
       return false;
@@ -34,7 +33,25 @@ export function createHeroQuality({ devicePixelRatio = 1, compact = false } = {}
     resize, sample,
     get pixelRatio() { return ratio; },
     get compact() { return compact; },
-    get motionBlurMax() { return compact ? 1.6 : 3.2; },
-    snapshot() { return { profile: compact ? 'compact' : 'balanced', pixelRatio: ratio, reductions, activeFpsCap: 60, idleFpsCap: 30 }; }
+    get motionBlurMax() { return 0; }, // 取消毁画质的 CSS 动态模糊，保持原神实机锐利度
+    get bloom() { return !compact && reductions < 2; },
+    get outline() { return reductions < 2; },
+    get fullPhysics() { return !compact && reductions < 1; },
+    get atmosphere() { return reductions < 2; },
+    snapshot() {
+      return {
+        profile: compact ? 'compact' : 'balanced',
+        pixelRatio: ratio,
+        reductions,
+        activeFpsCap: 60,
+        idleFpsCap: 30,
+        features: {
+          bloom: !compact && reductions < 2,
+          outline: reductions < 2,
+          fullPhysics: !compact && reductions < 1,
+          atmosphere: reductions < 2,
+        },
+      };
+    },
   };
 }

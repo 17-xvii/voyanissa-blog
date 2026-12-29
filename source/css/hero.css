@@ -37,14 +37,11 @@
       第 2、3、4 幕开着、首尾两幕关掉。最右 20% 是 20% 的黑，到画面正中剩 5%，
       再往左化到没有；它允许盖在角色身上。 */
 .hero-fx { position: absolute; inset: 0; pointer-events: none; }
-.hero-fx-blur { position: absolute; inset: -3px; opacity: calc(var(--fx, 0) * .78);
-  -webkit-backdrop-filter: blur(11px) saturate(.95); backdrop-filter: blur(11px) saturate(.95);
-  -webkit-mask-image: radial-gradient(58% 54% at 50% 44%, rgba(0,0,0,.30) 0%, rgba(0,0,0,.78) 52%, #000 100%);
-  mask-image: radial-gradient(58% 54% at 50% 44%, rgba(0,0,0,.30) 0%, rgba(0,0,0,.78) 52%, #000 100%); }
+/* 已改用 WebGL2 原生高阈值 Bloom 与水下体积光景深，关闭旧版毁画质的整屏 CSS 模糊 */
+.hero-fx-blur { display: none !important; }
 .hero-fx-shade { position: absolute; inset: 0; opacity: var(--shade, 0);
-  /* 底从浅灰变成深蓝之后，原来那档黑几乎看不出效果了，所以整体加重了一档 */
-  background: linear-gradient(to left, rgba(0,0,0,.30) 0%, rgba(0,0,0,.30) 20%,
-    rgba(0,0,0,.09) 50%, rgba(0,0,0,0) 78%); }
+  background: linear-gradient(to left, rgba(6,28,44,.24) 0%, rgba(6,28,44,.20) 18%,
+    rgba(6,28,44,.06) 46%, rgba(6,28,44,0) 74%); }
 .hero-poster { position: absolute; inset: 0; background-size: cover; background-position: center 30%; display: none; }
 
 /* ===== 按掉主题自带的入场动画（「进来糊成一片」的病根，r140）======
@@ -145,11 +142,11 @@
    一开始填充给到 .74，在白底页面上是够清爽的，但压在深蓝海面上就像贴了张
    不透明的纸，看着很「刻意」。现在降到 .56，靠加厚模糊（10 → 14px）把字
    的可读性补回来 —— 字清楚靠的是后面那层被糊掉的背景，不是靠白得发亮。 */
-.hero-panel-inner { --hb-card-a: .56; --hb-card-edge: .46;
-  background: rgba(255,255,255,var(--hb-card-a));
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  border: 1px solid rgba(255,255,255,var(--hb-card-edge)); border-radius: 16px; padding: 18px 20px 20px;
-  box-shadow: 0 12px 34px rgba(38,50,40,.14); max-width: 330px; }
+.hero-panel-inner { --hb-card-a: .64; --hb-card-edge: .56;
+  background: rgba(248,252,255,var(--hb-card-a));
+  -webkit-backdrop-filter: blur(16px) saturate(1.15); backdrop-filter: blur(16px) saturate(1.15);
+  border: 1px solid rgba(255,255,255,var(--hb-card-edge)); border-radius: 18px; padding: 18px 20px 20px;
+  box-shadow: 0 14px 36px rgba(10,44,68,.16), inset 0 1px 0 rgba(255,255,255,.72); max-width: 332px; }
 .hero-kicker { display: inline-block; margin-bottom: 10px; padding: 3px 11px 4px;
   font-size: 11px; letter-spacing: .12em; color: #14171a;
   background: rgba(255,255,255,.94); border: 1.5px solid #14171a; border-radius: 999px; }
@@ -178,17 +175,17 @@
    所以中间这组往上提了一格，About Me 的位置看着没动。）
    打字机后面那格宽度是写死的（min-width）：要是让它跟着字数变宽，每打一个
    字整行都会重新居中、左右来回抖。现在最长的词是「螺蛳粉」「二次元」三个字。 */
-.hero-panels > .hero-panel--about { --about-top: 51vh; left: 0; right: 0; top: var(--about-top); }
-.hero-about, .hero-about-top { text-align: center; color: #0e1b24;
-  text-shadow: 0 1px 0 rgba(255,255,255,.55), 0 8px 30px rgba(255,255,255,.45); }
+.hero-panels > .hero-panel--about { --about-top: clamp(245px, 56vh, 555px); left: 0; right: 0; top: var(--about-top); }
+.hero-about, .hero-about-top { text-align: center; color: #f4fbff;
+  text-shadow: 0 2px 14px rgba(8,46,72,.48), 0 1px 2px rgba(8,46,72,.58); }
 .hero-about-top { position: absolute; left: 0; right: 0;
-  top: calc(0vh - var(--about-top)); }
-.hero-about-name { margin: 0 0 .18em; font-size: clamp(17px, 1.95vw, 26px); font-weight: 700;
-  letter-spacing: .12em; opacity: .94; }
+  top: calc(18px - var(--about-top)); }
+.hero-about-name { margin: 0 0 .14em; font-size: clamp(15px, 1.65vw, 23px); font-weight: 700;
+  letter-spacing: .14em; opacity: .96; }
 .hero-about-kicker { margin: 0; font-family: 'Caveat', 'Segoe Script', 'Brush Script MT', cursive;
-  font-weight: 700; font-size: clamp(58px, 9.4vw, 138px); line-height: .9; letter-spacing: .01em; }
+  font-weight: 700; font-size: clamp(44px, min(7.8vw, 13.5vh), 116px); line-height: .9; letter-spacing: .01em; }
 .hero-about-line { margin: 0; display: flex; align-items: baseline; justify-content: center;
-  font-size: clamp(16px, 1.7vw, 23px); letter-spacing: .04em; font-weight: 700; }
+  font-size: clamp(15px, 1.6vw, 22px); letter-spacing: .04em; font-weight: 700; }
 .hero-about-lead { white-space: nowrap; }
 .hero-about-word { min-width: 3.8em; text-align: left; padding-left: .28em; }
 /* 打字机那根光标（2026-09-26 r80 修）：
@@ -207,8 +204,8 @@
   0%, 50% { opacity: 1; }
   50.01%, 100% { opacity: 0; }
 }
-.hero-about-welcome { margin: 24px 0 0; font-family: 'Caveat', 'Segoe Script', cursive;
-  font-weight: 400; font-size: clamp(19px, 2.3vw, 32px); letter-spacing: .46em; opacity: .84; }
+.hero-about-welcome { margin: clamp(8px, 1.8vh, 22px) 0 0; font-family: 'Caveat', 'Segoe Script', cursive;
+  font-weight: 400; font-size: clamp(16px, min(2.1vw, 3.6vh), 30px); letter-spacing: .42em; opacity: .88; }
 
 /* 卡片的位置是跟着「那一幕的取景」挑的（人往哪边偏，卡就补另一边），
    所以下面这几个数字是「幕」的序号，要跟 hero.js 的 KEYS 一一对上。 */
@@ -218,8 +215,8 @@
 .hero-panel[data-index="4"] { right: 8vw; bottom: 16vh; }
 .hero-panel[data-index="5"] { left: 8vw; bottom: 16vh; }
 
-.hero-hint { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 8;
-  font-size: 12px; letter-spacing: .18em; color: var(--hb-hint-color); opacity: .88;
+.hero-hint { position: absolute; left: 50%; bottom: clamp(14px, 2.4vh, 28px); transform: translateX(-50%); z-index: 8;
+  font-size: 12px; letter-spacing: .2em; color: var(--hb-hint-color); opacity: .9;
   text-shadow: 0 1px 6px rgba(9,48,72,.55); }
 /* r144：「模型提供 miHoYo · 改造 观海子 · 仅作学习展示」这句话在站里出现两处 ——
    首页右下角这行（.hero-credit），和黑色封底最底下那一行（#footer .kelo-legal，
