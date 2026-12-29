@@ -1,5 +1,4 @@
-// 角色姿势、形态键（眨眼 + 3D 微笑）与骨骼更新策略管理
-// 保持向后兼容（tests/hero-runtime.mjs 全部断言继续通过）
+// Cache animation bindings once; the standing pose normally never changes.
 const EMPTY = Object.freeze({});
 const RAD = Math.PI / 180;
 
@@ -25,6 +24,7 @@ export function createCharacterAnimator(actor) {
         poseBindings.push({ bone, rest, a: a[name] || [0, 0, 0], b: b[name] || [0, 0, 0] });
       }
     }
+    // Identical endpoints describe a static pose, regardless of camera progress.
     if (!changed && (a === b || t === lastPoseT)) return;
     for (const binding of poseBindings) {
       const { bone, rest, a: from, b: to } = binding;
@@ -56,15 +56,11 @@ export function createCharacterAnimator(actor) {
     }
   }
 
-  // 仅冻结不在动态白名单里的冗余骨骼，物理链/躯干呼吸骨/眼球骨保持实时更新
-  function freezeStaticBones(dynamicNames = []) {
-    const dynamicSet = new Set(dynamicNames);
+  function freezeStaticBones(eyeNames) {
     for (const [name, bone] of actor.boneMap) {
-      if (dynamicSet.has(name)) {
-        bone.matrixAutoUpdate = true;
-        continue;
-      }
+      if (eyeNames.includes(name)) continue;
       bone.updateMatrix();
+      // World matrices still follow the rotating model; only local transforms are fixed.
       bone.matrixAutoUpdate = false;
     }
   }
