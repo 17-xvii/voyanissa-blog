@@ -1,4 +1,4 @@
-// Standing pose and six camera scenes. Preserve these values when tuning rendering.
+// 待机站姿与六幕分镜配置：完整回归旧版 3469607 的取景与暗幕，微笑改回旧版 2048² 贴图嘴笑眼不笑，保留 closeup 供腮红过渡
 export const IDLE = {
   '左腕': [37.08, -36.06, -15.19], '左ひじ': [116.12, -3, 72.83],
   '右腕': [37.09, 36.06, 15.19], '右ひじ': [116.12, 3, -72.83],
@@ -17,15 +17,15 @@ export const IDLE = {
 
 export const KEYS = [
   { at: 0.00, cam: { fit: 0.640, fitN: 1.150, focus: 0.782, side: 0.00, fov: 34 }, turn: 0,
-      bg: 0x4fb4da, bg2: 0x2d88b3 },
+      bg: 0x4fb4da, bg2: 0x2d88b3, closeup: 0.10 },
   { at: 0.20, cam: { fit: 0.574, fitN: 1.030, focus: 0.782, side: 0.00, fov: 34 }, turn: 0,
-      bg: 0x4fb4da, bg2: 0x2d88b3 },
+      bg: 0x4fb4da, bg2: 0x2d88b3, closeup: 0.22 },
   { at: 0.40, cam: { fit: 0.170, fitN: 0.340, focus: 0.884, side: 0.00, fov: 34, yaw: -0.33, elev: -0.13, lookZ: 0.090, lookX: 0.02 },
-      turn: 0, bg: 0x49abd4, bg2: 0x2880ab, fx: 1, shade: 1 },
+      turn: 0, bg: 0x49abd4, bg2: 0x2880ab, shade: 1, closeup: 0.95 },
   { at: 0.60, cam: { fit: 0.574, fitN: 1.030, focus: 0.782, side: 0.00, fov: 34 }, turn: Math.PI,
-      bg: 0x419cc6, bg2: 0x22759f, shade: 1 },
+      bg: 0x419cc6, bg2: 0x22759f, shade: 1, closeup: 0.18 },
   { at: 0.80, cam: { fit: 0.240, fitN: 0.400, focus: 0.870, side: 0.00, fov: 34, yaw: 0.21, elev: 0.26, lookZ: 0.100, lookX: 0.04 },
-      turn: Math.PI * 2, bg: 0x4aadd2, bg2: 0x297fab, fx: 1, shade: 1 },
+      turn: Math.PI * 2, bg: 0x4aadd2, bg2: 0x297fab, shade: 1, closeup: 0.88 },
   { at: 1.00, cam: { fit: 0.3200, fitN: 0.400, focus: 0.8930, side: 0.00, fov: 34 }, turn: Math.PI * 2,
-      bg: 0x4fb4da, bg2: 0x2d88b3 },
+      bg: 0x4fb4da, bg2: 0x2d88b3, closeup: 0.80 },
 ];

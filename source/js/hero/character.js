@@ -1,4 +1,4 @@
-// Cache animation bindings once; the standing pose normally never changes.
+// Cache animation bindings once; freeze all bone matrixAutoUpdate because pose, physics & eye rig call updateMatrix() explicitly.
 const EMPTY = Object.freeze({});
 const RAD = Math.PI / 180;
 
@@ -24,7 +24,6 @@ export function createCharacterAnimator(actor) {
         poseBindings.push({ bone, rest, a: a[name] || [0, 0, 0], b: b[name] || [0, 0, 0] });
       }
     }
-    // Identical endpoints describe a static pose, regardless of camera progress.
     if (!changed && (a === b || t === lastPoseT)) return;
     for (const binding of poseBindings) {
       const { bone, rest, a: from, b: to } = binding;
@@ -56,11 +55,9 @@ export function createCharacterAnimator(actor) {
     }
   }
 
-  function freezeStaticBones(eyeNames) {
-    for (const [name, bone] of actor.boneMap) {
-      if (eyeNames.includes(name)) continue;
+  function freezeStaticBones() {
+    for (const bone of actor.boneMap.values()) {
       bone.updateMatrix();
-      // World matrices still follow the rotating model; only local transforms are fixed.
       bone.matrixAutoUpdate = false;
     }
   }

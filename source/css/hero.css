@@ -37,11 +37,10 @@
       第 2、3、4 幕开着、首尾两幕关掉。最右 20% 是 20% 的黑，到画面正中剩 5%，
       再往左化到没有；它允许盖在角色身上。 */
 .hero-fx { position: absolute; inset: 0; pointer-events: none; }
-.hero-fx-blur { position: absolute; inset: -3px; opacity: calc(var(--fx, 0) * .78);
-  -webkit-backdrop-filter: blur(11px) saturate(.95); backdrop-filter: blur(11px) saturate(.95);
-  -webkit-mask-image: radial-gradient(58% 54% at 50% 44%, rgba(0,0,0,.30) 0%, rgba(0,0,0,.78) 52%, #000 100%);
-  mask-image: radial-gradient(58% 54% at 50% 44%, rgba(0,0,0,.30) 0%, rgba(0,0,0,.78) 52%, #000 100%); }
+/* 原生硬件 MSAA 直出，彻底关闭毁清晰度的整屏 CSS 模糊 */
+.hero-fx-blur { display: none !important; }
 .hero-fx-shade { position: absolute; inset: 0; opacity: var(--shade, 0);
+  transition: opacity .36s cubic-bezier(.22, .61, .36, 1);
   /* 底从浅灰变成深蓝之后，原来那档黑几乎看不出效果了，所以整体加重了一档 */
   background: linear-gradient(to left, rgba(0,0,0,.30) 0%, rgba(0,0,0,.30) 20%,
     rgba(0,0,0,.09) 50%, rgba(0,0,0,0) 78%); }
@@ -139,7 +138,8 @@
 .hero-loader-sub { position: relative; z-index: 3; margin: 10px 0 0; font-size: 12px; letter-spacing: .12em;
   color: rgba(255,255,255,.58); text-shadow: 0 2px 14px rgba(0,0,0,.75); }
 
-.hero-panels { position: absolute; inset: 0; pointer-events: none; }
+.hero-panels { position: absolute; inset: 0; pointer-events: none;
+  transition: opacity .36s cubic-bezier(.22, .61, .36, 1); }
 .hero-panel { position: absolute; opacity: 0; will-change: transform, opacity; }
 /* 白卡的三档透明度（--hb-card-a 是主填充，--hb-card-edge 是那圈白边）。
    一开始填充给到 .74，在白底页面上是够清爽的，但压在深蓝海面上就像贴了张
@@ -179,12 +179,13 @@
    打字机后面那格宽度是写死的（min-width）：要是让它跟着字数变宽，每打一个
    字整行都会重新居中、左右来回抖。现在最长的词是「螺蛳粉」「二次元」三个字。 */
 .hero-panels > .hero-panel--about { --about-top: 51vh; left: 0; right: 0; top: var(--about-top); }
-.hero-about, .hero-about-top { text-align: center; color: #0e1b24;
-  text-shadow: 0 1px 0 rgba(255,255,255,.55), 0 8px 30px rgba(255,255,255,.45); }
+.hero-about, .hero-about-top { text-align: center; color: #f4fbff;
+  text-shadow: 0 2px 18px rgba(7, 46, 72, .48), 0 1px 4px rgba(7, 46, 72, .62); }
 .hero-about-top { position: absolute; left: 0; right: 0;
   top: calc(0vh - var(--about-top)); }
 .hero-about-name { margin: 0 0 .18em; font-size: clamp(17px, 1.95vw, 26px); font-weight: 700;
-  letter-spacing: .12em; opacity: .94; }
+  letter-spacing: .12em; opacity: .96;
+  text-shadow: 0 1px 4px rgba(6, 40, 64, .72), 0 0 16px rgba(6, 40, 64, .48); }
 .hero-about-kicker { margin: 0; font-family: 'Caveat', 'Segoe Script', 'Brush Script MT', cursive;
   font-weight: 700; font-size: clamp(58px, 9.4vw, 138px); line-height: .9; letter-spacing: .01em; }
 .hero-about-line { margin: 0; display: flex; align-items: baseline; justify-content: center;
@@ -208,7 +209,8 @@
   50.01%, 100% { opacity: 0; }
 }
 .hero-about-welcome { margin: 24px 0 0; font-family: 'Caveat', 'Segoe Script', cursive;
-  font-weight: 400; font-size: clamp(19px, 2.3vw, 32px); letter-spacing: .46em; opacity: .84; }
+  font-weight: 400; font-size: clamp(19px, 2.3vw, 32px); letter-spacing: .46em; opacity: .94;
+  text-shadow: 0 1px 6px rgba(6, 40, 64, .82), 0 0 18px rgba(6, 40, 64, .58); }
 
 /* 卡片的位置是跟着「那一幕的取景」挑的（人往哪边偏，卡就补另一边），
    所以下面这几个数字是「幕」的序号，要跟 hero.js 的 KEYS 一一对上。 */
@@ -219,8 +221,76 @@
 .hero-panel[data-index="5"] { left: 8vw; bottom: 16vh; }
 
 .hero-hint { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 8;
-  font-size: 12px; letter-spacing: .18em; color: var(--hb-hint-color); opacity: .88;
-  text-shadow: 0 1px 6px rgba(9,48,72,.55); }
+  font-size: 12px; letter-spacing: .18em; color: var(--hb-hint-color); opacity: .92;
+  text-shadow: 0 1px 6px rgba(6, 40, 64, .80), 0 0 14px rgba(6, 40, 64, .55);
+  transition: opacity .36s cubic-bezier(.22, .61, .36, 1); }
+
+/* ===== 首页自由观察「解锁 / 锁定归位」开关与交互态 ===== */
+html.hero-inspect .hero-sticky { z-index: 80; user-select: none; -webkit-user-select: none; }
+html.hero-inspect .hero-panels,
+html.hero-inspect .hero-hint,
+html.hero-inspect .hero-fx-shade { opacity: 0 !important; pointer-events: none !important; }
+html.hero-inspect .hero-canvas { pointer-events: auto; cursor: grab; touch-action: none; }
+html.hero-inspect.hero-inspect-hover-orb .hero-canvas { cursor: move; }
+html.hero-inspect.hero-inspect-dragging .hero-canvas { cursor: grabbing; }
+
+.hero-inspect-btn {
+  position: absolute; left: 24px; bottom: 24px; z-index: 20;
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 36px; padding: 0 15px 0 13px; border-radius: 999px;
+  font-family: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: .04em;
+  color: #f2fbff; cursor: pointer; pointer-events: auto;
+  background: rgba(12, 54, 80, .42);
+  border: 1px solid rgba(255, 255, 255, .42);
+  box-shadow: 0 8px 22px rgba(4, 28, 44, .22);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  text-shadow: 0 1px 3px rgba(4, 24, 38, .48);
+  transition: opacity .32s ease, transform .25s cubic-bezier(.22, .61, .36, 1),
+    background-color .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.hero-inspect-btn svg { width: 14px; height: 14px; flex: 0 0 auto; }
+.hero-inspect-btn:hover { background: rgba(16, 68, 100, .58); border-color: rgba(255, 255, 255, .72);
+  transform: translateY(-1px); }
+.hero-inspect-btn:active { transform: translateY(0) scale(.97); }
+.hero-inspect-btn:focus-visible { outline: 2px solid #9ceaff; outline-offset: 2px; }
+.hero-inspect-btn.is-active {
+  background: rgba(28, 122, 178, .66);
+  border-color: rgba(186, 238, 255, .86);
+  box-shadow: 0 8px 24px rgba(18, 96, 146, .38), 0 0 16px rgba(126, 224, 255, .28);
+}
+.hero-inspect-btn.is-hidden { opacity: 0; pointer-events: none; transform: translateY(6px); }
+html.hb-dark .hero-inspect-btn {
+  background: rgba(8, 26, 40, .56);
+  border-color: rgba(143, 216, 245, .36);
+}
+html.hb-dark .hero-inspect-btn:hover {
+  background: rgba(16, 46, 68, .72);
+  border-color: rgba(168, 228, 255, .64);
+}
+html.hb-dark .hero-inspect-btn.is-active {
+  background: rgba(26, 108, 158, .72);
+  border-color: rgba(158, 226, 255, .82);
+}
+
+.hero-inspect-tip {
+  position: absolute; left: 50%; bottom: 29px; transform: translateX(-50%); z-index: 12;
+  margin: 0; padding: 6px 14px; border-radius: 999px;
+  font-size: 12px; letter-spacing: .06em; white-space: nowrap;
+  color: rgba(242, 251, 255, .92);
+  background: rgba(6, 30, 46, .38);
+  border: 1px solid rgba(255, 255, 255, .22);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  text-shadow: 0 1px 4px rgba(4, 22, 34, .58);
+  opacity: 0; pointer-events: none;
+  transition: opacity .34s cubic-bezier(.22, .61, .36, 1);
+}
+html.hero-inspect .hero-inspect-tip { opacity: .88; }
+
+@media (max-width: 768px) {
+  .hero-inspect-btn { left: 14px; bottom: 16px; height: 40px; padding: 0 14px; }
+  .hero-inspect-tip { bottom: 64px; font-size: 11px; padding: 5px 12px; max-width: calc(100vw - 28px);
+    overflow: hidden; text-overflow: ellipsis; }
+}
 /* r144：「模型提供 miHoYo · 改造 观海子 · 仅作学习展示」这句话在站里出现两处 ——
    首页右下角这行（.hero-credit），和黑色封底最底下那一行（#footer .kelo-legal，
    那一行还并排着 © 和框架信息）——还有「向下滚动」那句 .hero-hint。
