@@ -39,7 +39,7 @@ const sstep = (e0, e1, v) => {
   return t * t * (3 - 2 * t);
 };
 
-const MODEL_DEFS = [{ id: 'stand', url: '/assets/model.glb' }];
+const MODEL_DEFS = [{ id: 'stand', url: '/assets/model.glb?v=sharp2' }];
 const ACTORS = {};
 const actorList = [];
 const compactDevice = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 760;
@@ -187,8 +187,9 @@ function initRenderer() {
   sky.frustumCulled = false;
   scene.add(sky);
 
-  npr = createNprSystem(THREE);
+  npr = createNprSystem(THREE, renderer.capabilities.getMaxAnisotropy());
   postFX = createAnimePostFX(THREE, renderer);
+  postFX.enabled = false;
 }
 
 function makeShadow() {

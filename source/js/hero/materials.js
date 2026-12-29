@@ -112,42 +112,37 @@ vec3 shadowTint = mix(uShadowCol, uShadowCol * vec3(0.76, 0.84, 0.96), uDark * 0
 vec3 shadeFactor = mix(shadowTint, uKeyColor, lit);
 shadeFactor += (uSssCol - shadowTint) * sssBand * (uKind < 1.5 ? 0.28 : 0.16);
 
-// 环境底光与黑夜压暗平衡（黑夜下保持角色清晰通透，不被深海吞没）
-float darkDim = mix(1.0, 0.80, uDark);
-vec3 colorOut = albedo * shadeFactor * darkDim + albedo * uAmbColor * mix(0.03, 0.08, uDark);
+// 环境底光与黑夜压暗平衡（黑夜下保持清晰对比度，绝不灰蒙发软）
+float darkDim = mix(1.0, 0.84, uDark);
+vec3 colorOut = albedo * shadeFactor * darkDim + albedo * uAmbColor * mix(0.025, 0.055, uDark);
 
-// 1) 脸部(0)与身体皮肤(1)：清透嫩白 + 肩腿水纹轻微荧光
+// 1) 脸部(0)与身体皮肤(1)：清透嫩白且保留原神柔和五官立体感 + 肩腿水纹微光
 if (uKind < 1.5) {
-  // 脸部减少背光过度压暗，保原神实机正面清透白皙感（线性空间系数）
   if (uKind < 0.5) {
-    colorOut = mix(albedo * mix(vec3(0.95, 0.90, 0.91), vec3(0.68, 0.74, 0.88), uDark), colorOut, 0.56);
+    colorOut = mix(albedo * mix(vec3(0.96, 0.91, 0.92), vec3(0.76, 0.81, 0.92), uDark), colorOut, 0.66);
   } else {
-    // 识别肩头与大腿上的青白色水纹刺青（高青低红），赋予微弱水灵荧光
     float tattoo = smoothstep(0.08, 0.22, (albedo.g + albedo.b) * 0.5 - albedo.r) * smoothstep(0.32, 0.72, albedo.g);
-    colorOut += vec3(0.10, 0.56, 0.74) * tattoo * (0.28 + 0.10 * sin(uTime * 1.8));
+    colorOut += vec3(0.10, 0.56, 0.74) * tattoo * (0.26 + 0.08 * sin(uTime * 1.8));
   }
 }
 
-// 2) 头发(2)：还原沃雅妮莎浓郁深海青蓝 + 原神实机克制单环天使光
+// 2) 头发(2)：还原沃雅妮莎浓郁深海青蓝 + 丝滑清晰的原神单环天使光
 else if (uKind > 1.5 && uKind < 2.5) {
-  // 还原浓郁深海青蓝：压实明度并适度提纯青蓝饱和度，避免发白发灰
   float hlum = dot(colorOut, vec3(0.299, 0.587, 0.114));
-  colorOut = mix(vec3(hlum), colorOut, 1.24) * vec3(0.76, 0.84, 0.90);
+  colorOut = mix(vec3(hlum), colorOut, 1.24) * vec3(0.76, 0.84, 0.91);
 
   vec3 H = normalize(L + V);
-  vec3 hairT = normalize(vec3(N.x * 0.18, -0.98, N.z * 0.18));
+  vec3 hairT = normalize(vec3(N.x * 0.16, -0.985, N.z * 0.16));
   float tdh = dot(hairT, H);
   float sinTH = sqrt(max(0.0, 1.0 - tdh * tdh));
-  // 原神实机精致单条天使环（集中在头顶/发束受光弧面，绝不把整头冲白）
-  float ring1 = smoothstep(0.962, 0.992, sinTH) * smoothstep(0.32, 0.72, halfL) * smoothstep(0.05, 0.60, VN.y);
-  float ring2 = pow(sinTH, 26.0) * 0.10 * smoothstep(0.38, 0.80, halfL);
+  // 柔和丝滑的天使环高光带（绝不起锯齿硬块）
+  float ring1 = pow(sinTH, 36.0) * smoothstep(0.28, 0.72, halfL) * smoothstep(0.0, 0.55, VN.y);
   float luma = dot(albedo, vec3(0.299, 0.587, 0.114));
   float strandMask = smoothstep(0.04, 0.18, luma);
-  vec3 angelCol = vec3(0.42, 0.76, 0.92);
-  colorOut += angelCol * (ring1 * 0.26 + ring2 * 0.18) * strandMask * mix(1.0, 0.78, uDark);
-  // 发梢淡紫蓝微光
+  vec3 angelCol = vec3(0.32, 0.62, 0.78);
+  colorOut += angelCol * (ring1 * 0.24) * strandMask * mix(1.0, 0.75, uDark);
   float purpleTip = smoothstep(0.025, 0.12, albedo.b - albedo.g) * smoothstep(0.08, 0.28, albedo.r);
-  colorOut += vec3(0.16, 0.24, 0.48) * purpleTip * (0.18 + fresnel * 0.24);
+  colorOut += vec3(0.14, 0.22, 0.44) * purpleTip * (0.14 + fresnel * 0.16);
 }
 
 // 3) 金属(5)与颈饰胸环(6)：冷银 MatCap + 青色水环脉动自发光
@@ -220,27 +215,27 @@ else if (uKind > 9.5 && uKind < 13.5) {
   }
 }
 
-// 8) 全局水下轮廓光（Rim Light）+ 柔和水底焦散投射（克制不炸白）
+// 8) 全局水下轮廓光（Rim Light）+ 柔和水底焦散投射 + 原生锐利亮部柔顺保护
 if (uKind < 9.5) {
-  float rimMask = smoothstep(0.52, 0.92, 1.0 - ndv) * smoothstep(-0.25, 0.65, dot(N, normalize(vec3(-0.3, 0.8, -0.5))) * 0.5 + 0.5);
-  colorOut += uRimColor * rimMask * uRimStrength * mix(0.32, 0.44, uDark);
+  float rimMask = smoothstep(0.55, 0.92, 1.0 - ndv) * smoothstep(-0.20, 0.65, dot(N, normalize(vec3(-0.3, 0.8, -0.5))) * 0.5 + 0.5);
+  colorOut += uRimColor * rimMask * uRimStrength * mix(0.28, 0.38, uDark);
 
-  float upMask = smoothstep(0.15, 0.78, N.y) * smoothstep(0.30, 0.78, halfL);
+  float upMask = smoothstep(0.18, 0.78, N.y) * smoothstep(0.32, 0.78, halfL);
   float ca = waterCaustic(vWorldPos.xz * 2.4 + vec2(vWorldPos.y * 0.35, -vWorldPos.y * 0.25), uTime);
-  float faceDamp = (uKind < 0.5) ? 0.16 : 0.72;
+  float faceDamp = (uKind < 0.5) ? 0.10 : 0.60;
   colorOut += uCausticColor * ca * upMask * uCausticAmp * faceDamp;
-
-  // 非自发光普通部位（脸/皮/发/白裙/暗裙/白花）严格限幅在 0.96 内，杜绝白块过曝或误触发 Bloom
-  // 只有金属发光环(5,6)、水神之眼(8)、冰蓝水晶(9)能突破 1.02 溢出克制辉光
-  if (uKind < 4.5 || (uKind > 6.5 && uKind < 7.5)) {
-    colorOut = min(colorOut, vec3(0.96));
-  }
 }
 
-gl_FragColor = vec4(colorOut, diffuseColor.a);
+// 原神实机风格高光柔顺收口（保留白色花边、耳翼根部与衣领的细腻立体层次，绝不死白）
+vec3 shoulder = 0.80 + (0.20 * max(vec3(0.0), colorOut - 0.80)) / (0.20 + max(vec3(0.0), colorOut - 0.80) * 1.15);
+colorOut = mix(colorOut, shoulder, step(vec3(0.80), colorOut));
+float finalLum = dot(colorOut, vec3(0.299, 0.587, 0.114));
+colorOut = mix(vec3(finalLum), colorOut, 1.05);
+
+gl_FragColor = vec4(clamp(colorOut, 0.0, 1.0), diffuseColor.a);
 `;
 
-export function createNprSystem(THREE) {
+export function createNprSystem(THREE, maxAnisotropy = 16) {
   const shared = {
     uTime: { value: 0 },
     uDark: { value: 0 },
@@ -273,7 +268,10 @@ export function createNprSystem(THREE) {
     });
 
     if (srcMat.map) {
-      srcMat.map.anisotropy = 8;
+      srcMat.map.anisotropy = Math.max(8, maxAnisotropy);
+      srcMat.map.minFilter = THREE.LinearMipmapLinearFilter;
+      srcMat.map.magFilter = THREE.LinearFilter;
+      srcMat.map.needsUpdate = true;
     }
 
     const kindId = KIND_ID[kind] ?? 3;
@@ -319,6 +317,14 @@ export function createNprSystem(THREE) {
 
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\n' + NPR_PARS_FRAG)
+        .replace(
+          '#include <map_fragment>',
+          `#ifdef USE_MAP
+            // 负 Mipmap LOD 偏移(-0.55)：游戏级防糊秘技，确保特写与斜视角睫毛/瞳孔/发丝刀锋锐利
+            vec4 sampledDiffuseColor = texture2D( map, vMapUv, -0.55 );
+            diffuseColor *= sampledDiffuseColor;
+          #endif`
+        )
         .replace('#include <opaque_fragment>', NPR_OUTPUT_FRAG);
     };
     mat.customProgramCacheKey = () => 'genshin-npr-v1-' + kindId;
@@ -399,20 +405,20 @@ export function createNprSystem(THREE) {
           float lum = max(c.r, max(c.g, c.b));
           if (lum < 0.03) discard;
           if (uFxMode < 0.5) {
-            // 髮+：只保留极轻柔的发梢星光与微弱丝绸光泽，彻底压掉大块灰白斑
-            float starBit = smoothstep(0.09, 0.24, lum);
+            // 髮+：原生直出 sRGB 下必须用极克制线性系数，只轻点发梢星光、绝不出块状涂改液亮斑
+            float starBit = smoothstep(0.16, 0.34, lum);
             float twinkle = 0.78 + 0.22 * sin(uTime * 2.2 + vFxWorld.y * 8.0 + vFxWorld.x * 6.0);
-            c = c * vec3(0.68, 0.92, 1.08) * (0.14 + starBit * 0.32) * mix(0.85, 1.05, uDark) * twinkle;
+            c = c * vec3(0.50, 0.82, 0.98) * (0.022 + starBit * 0.09) * mix(0.9, 1.05, uDark) * twinkle;
           } else if (uFxMode < 1.5) {
-            // 裙2+ / 裙2内+：深海裙摆内侧星空微闪
+            // 裙2+ / 裙2内+：深海裙摆内侧星空微闪（匹配直出 sRGB 亮度）
             float twinkle = 0.65 + 0.45 * sin(uTime * 2.8 + vFxWorld.x * 14.0 + vFxWorld.y * 11.0);
-            c = c * vec3(0.65, 1.05, 1.42) * mix(0.85, 1.25, uDark) * twinkle;
+            c = c * vec3(0.45, 0.82, 1.20) * mix(0.24, 0.42, uDark) * twinkle;
           } else {
-            // 裙饰2：水神之眼蓝光保持清澈呼吸自发光，白色贝壳裙饰压低为极柔珍珠微光（绝不炸白！）
+            // 裙饰2：水神之眼蓝光清澈柔和，白色贝壳区极克制微光
             float isBlueVision = smoothstep(0.08, 0.25, c.b - c.r);
             float pulse = 0.88 + 0.12 * sin(uTime * 2.0);
-            vec3 visionGlow = c * vec3(0.45, 0.95, 1.55) * mix(0.95, 1.30, uDark) * pulse;
-            vec3 shellPearl = c * vec3(0.75, 0.85, 0.98) * mix(0.10, 0.16, uDark);
+            vec3 visionGlow = c * vec3(0.32, 0.78, 1.35) * mix(0.42, 0.68, uDark) * pulse;
+            vec3 shellPearl = c * vec3(0.65, 0.76, 0.92) * mix(0.02, 0.035, uDark);
             c = mix(shellPearl, visionGlow, isBlueVision);
           }
           gl_FragColor = vec4(c, 1.0);`

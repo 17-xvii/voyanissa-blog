@@ -4,24 +4,25 @@ import { createHeroQuality } from '../source/js/hero/quality.js';
 import { createCharacterAnimator } from '../source/js/hero/character.js';
 import { createCharacterPhysics } from '../source/js/hero/physics.js';
 
-test('pixel budget and adaptive reductions do not alter viewport framing', () => {
+test('pixel budget preserves native sharpness on high-res displays and adapts cleanly', () => {
   const desktop = createHeroQuality({ devicePixelRatio: 2 });
-  assert.equal(desktop.resize(1280, 800), 1.5);
-  assert.equal(desktop.bloom, true);
+  assert.equal(desktop.resize(1280, 800), 2, 'standard desktop HiDPI stays full 2x sharp');
   assert.equal(desktop.outline, true);
   assert.equal(desktop.fullPhysics, true);
+  assert.equal(desktop.bloom, false, 'native hardware MSAA sharp path disables blurry offscreen bloom by default');
+  // 2560x1440 高分大屏 DPR=1 时绝不能降到低于 1.0 亚分辨率发糊
+  const ultra = createHeroQuality({ devicePixelRatio: 1 });
+  assert.equal(ultra.resize(2560, 1440), 1, '2K screen must never downscale below native 1.0x');
   const phone = createHeroQuality({ devicePixelRatio: 3, compact: true });
-  assert.equal(phone.resize(390, 844), 1.25);
-  assert.equal(phone.bloom, false);
+  assert.equal(phone.resize(390, 844), 1.5);
   assert.equal(phone.fullPhysics, false);
   for (let i = 0; i < 100; i++) assert.equal(desktop.sample(33, false), false);
-  assert.equal(desktop.pixelRatio, 1.5, 'idle 30fps must not trigger a quality reduction');
+  assert.equal(desktop.pixelRatio, 2, 'idle 30fps must not trigger a quality reduction');
   for (let i = 0; i < 90; i++) desktop.sample(33, true);
-  assert.equal(desktop.pixelRatio, 1.275);
+  assert.equal(desktop.pixelRatio, 1.7);
   assert.equal(desktop.fullPhysics, false, 'first reduction dials back full skirt physics');
   for (let i = 0; i < 180; i++) desktop.sample(33, true);
   assert.equal(desktop.snapshot().reductions, 2, 'adaptation must be bounded');
-  assert.equal(desktop.bloom, false, 'second reduction disables bloom for sustained framerate');
   const standard = createHeroQuality({ devicePixelRatio: 1 });
   assert.equal(standard.resize(1280, 800), 1, 'standard density screens retain their native resolution');
 });
