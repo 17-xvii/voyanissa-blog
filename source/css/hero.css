@@ -1430,39 +1430,6 @@ html.hb-dark .hb-chat-go { color: #7fd2f5; }
 html.hb-dark .hb-chat-orb { box-shadow: 0 6px 16px rgba(0, 0, 0, .45); }
 html.hb-dark .hb-chat-orb::after { border-color: rgba(127, 210, 245, .5); }
 
-/* 圣诞小屋小模块卡片：与「和沃聊天」保持同款比例，用暖琥珀炉火光晕做冷暖呼应 */
-.hb-cabin-card { display: block; text-decoration: none; color: inherit; }
-.hb-cabin-card .hb-card-title::before {
-  background: linear-gradient(180deg, #f3c478, #c46e36);
-}
-.hb-card.hb-cabin-card:focus-visible { outline: 2px solid #c46e36; outline-offset: 3px; }
-@media (hover: hover) and (pointer: fine) {
-  .hb-card.hb-cabin-card:hover { outline-color: rgba(196, 114, 52, .55); }
-}
-html.hb-dark .hb-card.hb-cabin-card:hover { outline-color: rgba(242, 190, 122, .62); }
-.hb-cabin-orb {
-  position: relative; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center; color: #fff8ea; font-size: 18px;
-  background: radial-gradient(120% 120% at 32% 24%, #ffe5ad 0%, #d88346 58%, #7f3d28 100%);
-  box-shadow: 0 6px 16px rgba(196, 110, 54, .32);
-}
-.hb-cabin-orb::after {
-  content: ''; position: absolute; inset: -5px; border-radius: 50%;
-  border: 1px solid rgba(196, 110, 54, .48);
-  animation: hbChatPing 2.8s cubic-bezier(.22,.61,.36,1) infinite;
-}
-.hb-cabin-go {
-  display: inline-flex; align-items: center; gap: 4px; margin-top: 13px;
-  font-size: 12px; font-weight: 600; color: #b56028;
-}
-.hb-cabin-go i { font-size: 9px; transition: transform .3s cubic-bezier(.32,.72,0,1); }
-@media (hover: hover) and (pointer: fine) {
-  .hb-card.hb-cabin-card:hover .hb-cabin-go i { transform: translateX(2px); }
-}
-html.hb-dark .hb-cabin-go { color: #f2be7a; }
-html.hb-dark .hb-cabin-orb { box-shadow: 0 6px 16px rgba(0, 0, 0, .45); }
-html.hb-dark .hb-cabin-orb::after { border-color: rgba(242, 190, 122, .52); }
-
 /* ============================================================
    2026-09-27 r95 中列「文章归档」索引
    最新文章那两张卡下面垫一张干净的一行一条索引。

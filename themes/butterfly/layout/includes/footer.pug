@@ -67,7 +67,6 @@ mixin keloSocialRow(s)
           a(href=url_for('/')) 首页
           a(href=url_for('/calendar/')) 日历日程
           a(href=url_for('/chat/')) 和沃聊天
-          a(href='https://christmas.shiq.me', target='_blank', rel='noopener noreferrer') 圣诞小屋
         .kelo-col
           h2 文章
           each post in site.posts.sort('-date').limit(4).toArray()
