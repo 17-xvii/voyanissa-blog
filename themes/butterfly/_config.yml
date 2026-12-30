@@ -287,7 +287,7 @@ aside:
     category: true
   card_author:
     enable: true
-    description: 于是我摊开手允许一切闹麻
+    description: 于是我放开手允许一切闹麻
     button:
       enable: true
       icon: fab fa-github
