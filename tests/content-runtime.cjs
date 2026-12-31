@@ -163,3 +163,31 @@ test('public calendar and homepage ignore visitor notes and expose no editing co
     dom.window.close();
   }
 });
+
+test('homepage avoids nested main, duplicate aside, entity leaks and ships SEO/404/preload fixes',async()=>{
+  const Hexo=require('hexo');
+  const {JSDOM}=require('node:module').createRequire(require.resolve('hexo-renderer-marked'))('jsdom');
+  const hexo=new Hexo(project,{silent:true});
+  hexo.database.options.path=path.join(project,'node_modules/.seo-test-unused-db.json');
+  await hexo.init();
+  await hexo.load();
+  const readText=async name=>{let out='';for await(const chunk of hexo.route.get(name))out+=chunk;return out;};
+  const html=await readText('index.html');
+  const doc=new JSDOM(html).window.document;
+  assert.equal(doc.querySelectorAll('main').length,1,'must not nest <main> elements');
+  assert.equal(doc.querySelectorAll('#aside-content').length,0,'homepage must not emit hidden duplicate aside');
+  assert.ok(!html.includes('&#x2F;'),'homepage excerpts must not double-escape slashes');
+  assert.ok(html.includes('/assets/model.glb?v=pmx-hq2'),'model preload must match hero.js URL');
+  assert.ok(!html.includes('meshopt_decoder.module.js'),'unused meshopt preload must be removed');
+  assert.ok(doc.querySelector('a[href="https://photo.shiq.me/"]'),'homepage must link to photo.shiq.me');
+  assert.equal(doc.querySelector('#hb-music-bar').getAttribute('aria-valuemax'),'100');
+  for(const required of ['CNAME','robots.txt','sitemap.xml','atom.xml','404.html']){
+    assert.ok(hexo.route.get(required),`missing generated route ${required}`);
+  }
+  assert.equal((await readText('CNAME')).trim(),'shiq.me');
+  assert.ok((await readText('robots.txt')).includes('https://shiq.me/sitemap.xml'));
+  assert.ok((await readText('sitemap.xml')).includes('<loc>https://shiq.me/</loc>'));
+  assert.ok((await readText('atom.xml')).includes('<feed xmlns="http://www.w3.org/2005/Atom">'));
+  const chatJs=fs.readFileSync(path.join(project,'source/js/hb-chat.js'),'utf8');
+  assert.ok(chatJs.includes('isLocal'),'chat ?api= override must be restricted to localhost');
+});

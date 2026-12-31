@@ -522,6 +522,40 @@ async function warmShaders(slices) {
   }
 }
 
+async function warmTextures() {
+  if (!renderer || typeof renderer.initTexture !== 'function') return;
+  const seen = new Set();
+  const textures = [];
+  const collect = (tex) => {
+    if (tex && tex.isTexture && !seen.has(tex)) {
+      seen.add(tex);
+      textures.push(tex);
+    }
+  };
+  scene.traverse((o) => {
+    if (!o.material) return;
+    const list = Array.isArray(o.material) ? o.material : [o.material];
+    list.forEach((m) => {
+      if (!m) return;
+      collect(m.map);
+      collect(m.normalMap);
+      collect(m.roughnessMap);
+      collect(m.metalnessMap);
+      collect(m.emissiveMap);
+      if (m.uniforms) {
+        Object.values(m.uniforms).forEach((u) => collect(u && u.value));
+      }
+    });
+  });
+  const batchSize = 3;
+  for (let i = 0; i < textures.length; i += batchSize) {
+    for (let k = i; k < Math.min(i + batchSize, textures.length); k++) {
+      try { renderer.initTexture(textures[k]); } catch (e) {}
+    }
+    if (i + batchSize < textures.length) await yieldFrame();
+  }
+}
+
 function heroMetrics() {
   return { scrolled: window.scrollY - scrollTop, span: scrollSpan };
 }
@@ -602,6 +636,17 @@ function renderScene(nowSec, dt, darkNow, snapBg = false) {
 
 let last = performance.now();
 let lastSky = 0;
+let heroPausedByScroll = false;
+let lastScrollActivityMs = performance.now();
+function wakeHeroLoop() {
+  lastScrollActivityMs = performance.now();
+  if (heroPausedByScroll) {
+    heroPausedByScroll = false;
+    last = performance.now();
+    lastRendered = 0;
+  }
+  scheduleFrame();
+}
 function scheduleFrame() {
   if (!frameRequest && !renderingStopped && !document.hidden) frameRequest = requestAnimationFrame(frame);
 }
@@ -627,9 +672,15 @@ function frame(now) {
     if (!inspecting && frozen === null && m.scrolled >= m.span + FADE_SPAN * window.innerHeight) {
       if (lastStageOpacity !== 0) { lastStageOpacity = 0; stage.style.opacity = '0'; }
       if (inspectBtn && lastBtnHidden !== true) { lastBtnHidden = true; inspectBtn.classList.add('is-hidden'); }
-      scheduleFrame();
+      const lenisActive = lenis && (lenis.isScrolling || now - lastScrollActivityMs < 1200);
+      if (lenisActive) {
+        scheduleFrame();
+      } else {
+        heroPausedByScroll = true;
+      }
       return;
     }
+    heroPausedByScroll = false;
     target = scrollProgress(m);
     progress += (target - progress) * Math.min(1, dt * PROG_LERP);
     mouseSmooth.x += (mouse.x - mouseSmooth.x) * Math.min(1, dt * 4);
@@ -693,7 +744,7 @@ function markSkyLive() {
   if (el) el.classList.add('is-sky');
 }
 
-const MIN_LOADER_MS = 1400;
+const MIN_LOADER_MS = 0;
 let loaderAt = 0;
 let loaderLeaving = false;
 function hideLoader() {
@@ -845,8 +896,10 @@ function syncInspectUi(mode) {
   }
   if (unlocked) {
     if (lenis) lenis.stop();
+    wakeHeroLoop();
   } else if (mode === 'locked') {
     if (lenis) lenis.start();
+    wakeHeroLoop();
   }
 }
 
@@ -891,6 +944,8 @@ function initInspectUi() {
     return breathe();
   }).then(() => {
     return warmShaders(SHADER_SLICES);
+  }).then(() => {
+    return warmTextures();
   }).then(() => {
     applyKey(progress);
     for (const actor of actorList) {
@@ -983,7 +1038,11 @@ function initInspectUi() {
     fallbackPoster();
   });
 
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', () => { resize(); wakeHeroLoop(); });
+  window.addEventListener('scroll', wakeHeroLoop, { passive: true });
+  window.addEventListener('wheel', wakeHeroLoop, { passive: true });
+  window.addEventListener('touchstart', wakeHeroLoop, { passive: true });
+  window.addEventListener('keydown', wakeHeroLoop, { passive: true });
   window.addEventListener('pointermove', (e) => {
     mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
     mouse.y = -((e.clientY / window.innerHeight) * 2 - 1);

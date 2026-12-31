@@ -136,13 +136,41 @@ block content
                   em 点一下就能跟她说说话
               span.hb-chat-go 去找她
                 i.fas.fa-chevron-right
-          main.hero-blog-col.hero-blog-col--main
+          section.hero-blog-col.hero-blog-col--main
+            .hb-showcase.reveal(aria-label='代表作品直达')
+              span.hb-showcase-label
+                i.fas.fa-star(aria-hidden='true')
+                | 代表作
+              .hb-showcase-links
+                a.hb-showcase-pill.is-photo(href='https://photo.shiq.me/', target='_blank', rel='noopener')
+                  i.fas.fa-camera(aria-hidden='true')
+                  span 摄影作品集
+                  small photo.shiq.me
+                a.hb-showcase-pill(href=url_for('/2026/12/29/hero-3d-upgrade/'))
+                  span 3D 沃雅妮莎重制
+                a.hb-showcase-pill(href=url_for('/2026/12/13/flowbridge/'))
+                  span FlowBridge
+                a.hb-showcase-pill(href=url_for('/2026/09/29/ps-selection-gen/'))
+                  span PS 选区生图插件
+                a.hb-showcase-pill(href=url_for('/2026/10/22/the-sound-of-farewell/'))
+                  span 《离别的声音》微课
             h2.hb-list-title.reveal
               | 最新文章
               span.hb-list-count= posts.length + ' 篇'
             .hb-posts
               each post, i in posts
-                - const brief = strip_html(post.excerpt || post.content).replace(/\s+/g, ' ').trim().slice(0, 76)
+                -
+                  const decodeEntities = (s) => String(s || '')
+                    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+                    .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(parseInt(d, 10)))
+                    .replace(/&nbsp;/g, ' ')
+                    .replace(/&quot;/g, '"')
+                    .replace(/&#39;|&apos;/g, "'")
+                    .replace(/&lt;/g, '<')
+                    .replace(/&gt;/g, '>')
+                    .replace(/&amp;/g, '&')
+                  const briefSource = post.description && String(post.description).trim() ? post.description : strip_html(post.excerpt || post.content)
+                  const brief = decodeEntities(briefSource).replace(/\s+/g, ' ').trim().slice(0, 76)
                 - const cat = post.categories && post.categories.length ? post.categories.first().name : ''
                 article.hb-post.reveal
                   span.hb-post-art(aria-hidden='true')
@@ -172,7 +200,7 @@ block content
                     i.fas.fa-arrow-right
           aside.hero-blog-col.hero-blog-col--side
             //- 定位天气：问浏览器要位置 → 当地实况（脚本在 /js/hb-weather.js）
-            .hb-card.hb-weather-card#hb-weather-card
+            .hb-card.hb-weather-card#hb-weather-card(role='button' tabindex='0' aria-label='刷新定位天气')
               h3.hb-card-title 你在的地方
               .hb-weather-top
                 i.fas.fa-cloud#hb-weather-icon
@@ -181,7 +209,7 @@ block content
               p.hb-weather-desc#hb-weather-desc
               p.hb-weather-foot#hb-weather-foot
             //- 今日一言：进页面自动拉一句，点卡片任意位置换一句（脚本在 /js/hb-widgets.js）
-            .hb-card.hb-quote-card#hb-quote-card
+            .hb-card.hb-quote-card#hb-quote-card(role='button' tabindex='0' aria-label='点击切换今日一言')
               h3.hb-card-title 今日一言
               p.hb-quote#hb-hitokoto 正在打捞今天的句子…
               p.hb-quote-from#hb-hitokoto-from —— 一言
@@ -200,7 +228,7 @@ block content
                 .hb-music-btns
                   button.hb-music-toggle#hb-music-toggle(type='button' title='播放 / 暂停' aria-label='播放或暂停')
                     i.fas.fa-play
-              .hb-music-bar#hb-music-bar(role='slider' tabindex='0' aria-label='播放进度')
+              .hb-music-bar#hb-music-bar(role='slider' tabindex='0' aria-label='播放进度' aria-valuemin='0' aria-valuemax='100' aria-valuenow='0')
                 span.hb-music-bar-bg
                   span.hb-music-bar-fill#hb-music-fill
                 .hb-music-times

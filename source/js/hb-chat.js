@@ -22,21 +22,42 @@
   function resolveEndpoint() {
     var fromQuery = '';
     try { fromQuery = new URLSearchParams(location.search).get('api') || ''; } catch (e) { fromQuery = ''; }
-    if (fromQuery) return fromQuery.replace(/\/+$/, '');
+    var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    if (fromQuery && isLocal) {
+      try {
+        var parsed = new URL(fromQuery);
+        if (/^https?:$/.test(parsed.protocol)) return parsed.origin;
+      } catch (e) { /* 忽略非法调试地址 */ }
+    }
     if (CONFIGURED) return CONFIGURED.replace(/\/+$/, '');
-    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return 'http://localhost:8787';
+    if (isLocal) return 'http://localhost:8787';
     return '';
   }
 
   var API = resolveEndpoint();
 
-  /* 只有你和她的话会被记住；刷新一下就清空。 */
+  /* 只有你和她的话会被记住；刷新一下或点重开对话就清空。 */
   var history = [];
   var busy = false;
   var greeted = false;
+  var activeCtrl = null;
+  var reqToken = 0;
 
   var root = document.getElementById('hb-chat');
   if (!root) return;
+
+  function fetchWithTimeout(url, options, timeoutMs) {
+    var opts = Object.assign({}, options || {});
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs) : null;
+    if (ctrl) opts.signal = ctrl.signal;
+    return {
+      ctrl: ctrl,
+      promise: fetch(url, opts).finally(function () {
+        if (timer) clearTimeout(timer);
+      })
+    };
+  }
 
   /* ---------- 先把聊天窗画出来 ---------- */
   root.innerHTML =
@@ -50,6 +71,7 @@
         '</span>' +
         '<span class="hbc-who">沃雅妮莎<small>离群的水妖 · 首席女高音</small></span>' +
         '<span class="hbc-meter" id="hbc-meter">读取中…</span>' +
+        '<button class="hbc-reset" id="hbc-reset" type="button" title="重开对话" aria-label="清空并重开对话"><i class="fas fa-rotate"></i></button>' +
       '</div>' +
       '<div class="hbc-log" id="hbc-log" role="log" aria-live="polite"></div>' +
       '<form class="hbc-form" id="hbc-form">' +
@@ -57,7 +79,7 @@
           'placeholder="和她说点什么…"></textarea>' +
         '<button class="hbc-send" id="hbc-send" type="submit">说</button>' +
       '</form>' +
-      '<p class="hbc-foot">Enter 发送 · Shift+Enter 换行 · 刷新页面就重置对话</p>' +
+      '<p class="hbc-foot">Enter 发送 · Shift+Enter 换行 · 刷新或点右上角重开对话</p>' +
     '</div>';
 
   var log = document.getElementById('hbc-log');
@@ -65,6 +87,7 @@
   var input = document.getElementById('hbc-input');
   var sendBtn = document.getElementById('hbc-send');
   var meter = document.getElementById('hbc-meter');
+  var resetBtn = document.getElementById('hbc-reset');
 
   function bubble(who, text) {
     var row = document.createElement('div');
@@ -115,37 +138,57 @@
     return;
   }
 
-  function refreshStatus() {
-    return fetch(API + '/api/status')
-      .then(function (r) { return r.json(); })
+  function fetchStatus(opt) {
+    var shouldGreet = opt && opt.greet;
+    return fetchWithTimeout(API + '/api/status', undefined, 10000).promise
+      .then(function (r) {
+        if (!r.ok) throw new Error('status ' + r.status);
+        return r.json();
+      })
       .then(function (j) {
         setMeter(j);
         if (!j.configured) system('服务器还没放钥匙，她暂时起不来。');
+        if (shouldGreet && !greeted) {
+          greeted = true;
+          bubble('her', j.greeting || '（水面哗啦一声）嘿，有人来了。');
+        }
       })
-      .catch(function () {
-        system('连不上中转站（' + API + '）。本地试玩的话，先在那个文件夹里把试玩服务器跑起来。');
-        killInput('连不上中转站');
+      .catch(function (err) {
+        var isTimeout = err && err.name === 'AbortError';
+        if (shouldGreet) {
+          system(isTimeout
+            ? '中转站响应超时，请稍后再试或点右上角重开。'
+            : ('连不上中转站（' + API + '）。本地试玩的话，先在那个文件夹里把试玩服务器跑起来。'));
+          killInput('连不上中转站');
+          if (!greeted) {
+            greeted = true;
+            bubble('her', '（水面哗啦一声）嘿，有人来了。');
+          }
+        }
       });
   }
 
-  /* 开场白只插一次（第一次问状态的时候顺带要一句） */
-  function greetOnce() {
-    return fetch(API + '/api/status')
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (greeted) return;
-        greeted = true;
-        bubble('her', j.greeting || '（水面哗啦一声）嘿，有人来了。');
-      })
-      .catch(function () {
-        if (greeted) return;
-        greeted = true;
-        bubble('her', '（水面哗啦一声）嘿，有人来了。');
-      });
+  function resetChat() {
+    reqToken++;
+    if (activeCtrl) {
+      try { activeCtrl.abort(); } catch (e) {}
+      activeCtrl = null;
+    }
+    history = [];
+    busy = false;
+    greeted = false;
+    log.textContent = '';
+    input.disabled = false;
+    sendBtn.disabled = false;
+    input.placeholder = '和她说点什么…';
+    input.value = '';
+    input.style.height = 'auto';
+    fetchStatus({ greet: true });
+    input.focus();
   }
 
-  refreshStatus();
-  greetOnce();
+  if (resetBtn) resetBtn.addEventListener('click', resetChat);
+  fetchStatus({ greet: true });
 
   /* ---------- 发一句话 ---------- */
   form.addEventListener('submit', function (e) {
@@ -154,11 +197,13 @@
     if (!text || busy) return;
 
     input.value = '';
+    input.style.height = 'auto';
     bubble('me', text);
     history.push({ role: 'user', content: text });
 
     busy = true;
     sendBtn.disabled = true;
+    var myToken = ++reqToken;
     var dots = typing();
     var out = null;
     var caret = null;
@@ -167,8 +212,9 @@
     var finished = false;
 
     function fail(msg) {
-      if (finished) return;
+      if (finished || myToken !== reqToken) return;
       finished = true;
+      activeCtrl = null;
       if (dots.parentNode) dots.parentNode.removeChild(dots);
       if (caret) caret.remove();
       system(msg);
@@ -177,12 +223,16 @@
       input.focus();
     }
 
-    fetch(API + '/api/chat', {
+    var req = fetchWithTimeout(API + '/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages: history })
-    })
+    }, 45000);
+    activeCtrl = req.ctrl;
+
+    req.promise
       .then(function (res) {
+        if (myToken !== reqToken) return;
         if (!res.ok) {
           return res.json().catch(function () { return {}; }).then(function (j) {
             var wait = j.retryAfter ? '（约 ' + Math.ceil(j.retryAfter / 60) + ' 分钟后再来）' : '';
@@ -201,15 +251,18 @@
         var tail = '';
 
         function pump() {
+          if (myToken !== reqToken) return;
           return reader.read().then(function (step) {
+            if (myToken !== reqToken) return;
             if (step.done) {
               if (caret) caret.remove();
               if (accrued) history.push({ role: 'assistant', content: accrued });
               if (history.length > 24) history = history.slice(-24);
               finished = true;
+              activeCtrl = null;
               busy = false;
               sendBtn.disabled = false;
-              refreshStatus();
+              fetchStatus({ greet: false });
               return;
             }
             tail += dec.decode(step.value, { stream: true });
@@ -236,7 +289,10 @@
         }
         return pump();
       })
-      .catch(function (err) { fail(String(err.message || err)); });
+      .catch(function (err) {
+        if (myToken !== reqToken) return;
+        fail(err && err.name === 'AbortError' ? '回复超时了，请再试一次。' : String(err.message || err));
+      });
   });
 
   input.addEventListener('keydown', function (e) {

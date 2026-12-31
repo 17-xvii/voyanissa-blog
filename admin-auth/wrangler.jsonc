@@ -7,7 +7,7 @@
   "workers_dev": false,
   "routes": [{ "pattern": "blog-auth.shiq.me", "custom_domain": true }],
   "vars": {
-    "ADMIN_ORIGIN": "https://17-xvii.github.io",
+    "ADMIN_ORIGIN": "https://shiq.me",
     "AUTH_ORIGIN": "https://blog-auth.shiq.me",
     "ALLOWED_USER": "17-xvii",
     "SOURCE_REPO": "17-xvii/voyanissa-blog",

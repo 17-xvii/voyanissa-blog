@@ -300,6 +300,19 @@
     }, 400);
   }
 
+  /* 让天气卡支持键盘回车/空格刷新，无需改动 hb-weather.js 的定位逻辑 */
+  function bindWeatherKeyboard() {
+    var card = document.getElementById('hb-weather-card');
+    if (!card || card.getAttribute('data-hb-kbd') === '1') return;
+    card.setAttribute('data-hb-kbd', '1');
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        card.click();
+      }
+    });
+  }
+
   function boot() {
     buildOcean();
     buildButtons();
@@ -312,6 +325,7 @@
     bindScrollbar();
     bindCopyRows();
     bindTitleFlip();
+    bindWeatherKeyboard();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

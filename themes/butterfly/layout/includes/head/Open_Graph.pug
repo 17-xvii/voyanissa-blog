@@ -1,12 +1,18 @@
 if theme.Open_Graph_meta.enable
   -
-    const coverVal = page.cover_type === 'img' ? page.cover : theme.avatar.img
+    const isHeroOg = page.layout === 'hero'
+    const coverVal = isHeroOg ? '/img/og-home.jpg' : (page.cover_type === 'img' ? page.cover : theme.avatar.img)
     let ogOption = Object.assign({
       type: globalPageType === 'post' ? 'article' : 'website',
       image: coverVal ? full_url_for(coverVal) : '',
       fb_admins: theme.facebook_comments.user_id || '',
       fb_app_id: theme.facebook_comments.app_id || '',
     }, theme.Open_Graph_meta.option)
+    if (isHeroOg) {
+      ogOption.title = config.title
+      ogOption.url = config.url + '/'
+      ogOption.twitter_card = 'summary_large_image'
+    }
   -
   != open_graph(ogOption)
 else

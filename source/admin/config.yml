@@ -11,8 +11,8 @@ backend:
     delete: 'content: delete {{collection}} "{{slug}}"'
 publish_mode: editorial_workflow
 locale: zh_Hans
-site_url: https://17-xvii.github.io
-display_url: https://17-xvii.github.io
+site_url: https://shiq.me
+display_url: https://shiq.me
 media_folder: source/img/uploads
 public_folder: /img/uploads
 slug:

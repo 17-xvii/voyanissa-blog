@@ -33,6 +33,7 @@
      图标是自动抓对方网站的标签页小图标，抓不到就显示名字第一个字。
      ============================================================ */
   var FRIENDS = [
+    { name: '摄影作品集 · XVII', url: 'https://photo.shiq.me/' },
     { name: '创客空间', url: 'https://bistumaker.cn/' },
     { name: '原神 · 官方网站', url: 'https://ys.mihoyo.com/' }
   ];
@@ -190,6 +191,7 @@
     var batch = []; /* 卡片上正摆着的那三首 */
     var rows = {}; /* 歌曲编号 → 卡片上那一行 */
     var current = null; /* 正在播的那首 */
+    var loadedSongId = null; /* 已经真正装进 <audio> 的歌曲 id */
     var pending = null; /* 已经交给播放器、还在等回话的那首 */
     var misses = 0; /* 连着几首放不出来 */
     var batchNo = 0; /* 今天翻到第几组了 */
@@ -218,7 +220,9 @@
     }
 
     function bar(ratio) {
-      if (fillEl) fillEl.style.width = Math.max(0, Math.min(1, ratio)) * 100 + '%';
+      var clamped = Math.max(0, Math.min(1, ratio));
+      if (fillEl) fillEl.style.width = clamped * 100 + '%';
+      if (barEl) barEl.setAttribute('aria-valuenow', String(Math.round(clamped * 100)));
     }
 
     function times(cur, dur) {
@@ -235,6 +239,9 @@
         var li = document.createElement('li');
         li.className = 'hb-music-item';
         li.setAttribute('data-id', song.id);
+        li.setAttribute('role', 'button');
+        li.setAttribute('tabindex', '0');
+        li.setAttribute('aria-label', '播放 ' + song.name + ' - ' + song.artist);
 
         var cov = document.createElement('span');
         cov.className = 'hb-music-cover';
@@ -304,6 +311,7 @@
       pending = song;
       if (!audio) { pending = null; show(song); return; }
       card.classList.add('is-loading');
+      loadedSongId = song.id;
       audio.src = MUSIC_STREAM + encodeURIComponent(song.id) + '.mp3';
       audio.load();
       if (autoplay) playIt();
@@ -333,11 +341,10 @@
       return -1;
     }
 
-    /* 开场：先把今天这三首摆出来，再把第一首喂给播放器等着（不自动出声）。 */
+    /* 开场：先摆出今日三首与第一首信息，点击播放时再拉取音频流（保持 preload=none 省流）。 */
     nextBatch(false);
-    if (!audio) { show(batch[0]); return; }
     show(batch[0]);
-    feed(batch[0], false);
+    if (!audio) return;
 
     audio.addEventListener('play', function () {
       face('fa-pause'); card.classList.add('is-playing'); markRows();
@@ -386,18 +393,27 @@
 
     /* 点卡片上哪一行就放哪一首；点正在放的那一首 = 暂停 / 继续 */
     if (listEl) {
-      listEl.addEventListener('click', function (e) {
-        var li = e.target && e.target.closest ? e.target.closest('.hb-music-item') : null;
-        if (!li) return;
+      function handleSongRow(li) {
         var id = li.getAttribute('data-id');
         var song = null;
         for (var i = 0; i < batch.length; i++) if (batch[i].id === id) song = batch[i];
         if (!song) return;
-        if (current && current.id === song.id) {
+        if (current && current.id === song.id && loadedSongId === song.id && audio.src) {
           if (audio.paused) playIt(); else audio.pause();
           return;
         }
         feed(song, true);
+      }
+      listEl.addEventListener('click', function (e) {
+        var li = e.target && e.target.closest ? e.target.closest('.hb-music-item') : null;
+        if (li) handleSongRow(li);
+      });
+      listEl.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        var li = e.target && e.target.closest ? e.target.closest('.hb-music-item') : null;
+        if (!li) return;
+        e.preventDefault();
+        handleSongRow(li);
       });
     }
 
@@ -413,6 +429,10 @@
     if (toggleEl) {
       toggleEl.addEventListener('click', function (e) {
         e.stopPropagation();
+        if (current && (loadedSongId !== current.id || !audio.src)) {
+          feed(current, true);
+          return;
+        }
         if (audio.paused) playIt();
         else audio.pause();
       });
@@ -525,6 +545,12 @@
     if (quoteCard && quoteEl) {
       quoteEl.classList.add('is-swap');
       quoteCard.addEventListener('click', nextQuote);
+      quoteCard.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          nextQuote();
+        }
+      });
       refillQuote();
       setTimeout(nextQuote, 600);
     }

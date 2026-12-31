@@ -1,0 +1,102 @@
+---
+layout: false
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>404 · 页面沉进海里了 | 沃雅妮莎的个人空间</title>
+  <link rel="icon" href="/img/favicon.png">
+  <script>
+    try {
+      if (localStorage.getItem('hb-theme') !== 'light') document.documentElement.classList.add('dark');
+    } catch (e) {}
+  </script>
+  <style>
+    :root {
+      --bg: linear-gradient(160deg, #86d4ea 0%, #58b6d5 48%, #2e84ad 100%);
+      --card: rgba(255, 255, 255, .82);
+      --ink: #1b2c38;
+      --muted: #526877;
+      --accent: #2b7fb8;
+      --line: rgba(27, 44, 56, .12);
+    }
+    html.dark {
+      --bg: linear-gradient(160deg, #164a66 0%, #0d3247 52%, #071924 100%);
+      --card: rgba(14, 24, 34, .82);
+      --ink: #e9f4fa;
+      --muted: #93acc0;
+      --accent: #7fd2f5;
+      --line: rgba(127, 210, 245, .2);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    main {
+      width: min(100%, 520px);
+      padding: 40px 32px;
+      border-radius: 28px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, .2);
+      text-align: center;
+    }
+    .code {
+      font-size: clamp(58px, 14vw, 88px);
+      font-weight: 800;
+      letter-spacing: -.04em;
+      line-height: 1;
+      color: var(--accent);
+      margin: 0 0 12px;
+    }
+    h1 { font-size: 22px; margin: 0 0 10px; }
+    p { margin: 0 0 26px; color: var(--muted); font-size: 14px; line-height: 1.75; }
+    .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      background: rgba(127, 210, 245, .08);
+      transition: transform .18s ease, background .18s ease;
+    }
+    a.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #061824;
+    }
+    a:hover { transform: translateY(-1px); }
+    @media (max-width: 480px) { main { padding: 32px 20px; border-radius: 22px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="code">404</p>
+    <h1>这页好像沉进海里了</h1>
+    <p>网址可能打错了，或者它搬去了别的地方。<br>可以从下面回到主站或者去隔壁暗房逛逛。</p>
+    <nav class="links" aria-label="快捷导航">
+      <a class="primary" href="/">回到首页</a>
+      <a href="https://photo.shiq.me/" target="_blank" rel="noopener">摄影作品集</a>
+      <a href="/calendar/">公开日程</a>
+      <a href="/chat/">和沃聊天</a>
+    </nav>
+  </main>
+</body>
+</html>
