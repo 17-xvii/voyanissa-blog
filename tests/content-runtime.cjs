@@ -180,6 +180,7 @@ test('homepage avoids nested main, duplicate aside, entity leaks and ships SEO/4
   assert.ok(html.includes('/assets/model.glb?v=pmx-hq2'),'model preload must match hero.js URL');
   assert.ok(!html.includes('meshopt_decoder.module.js'),'unused meshopt preload must be removed');
   assert.ok(doc.querySelector('a[href="https://photo.shiq.me/"]'),'homepage must link to photo.shiq.me');
+  assert.equal(doc.querySelector('#hb-photo-card')?.getAttribute('href'),'https://photo.shiq.me/');
   assert.equal(doc.querySelector('#hb-music-bar').getAttribute('aria-valuemax'),'100');
   for(const required of ['CNAME','robots.txt','sitemap.xml','atom.xml','404.html']){
     assert.ok(hexo.route.get(required),`missing generated route ${required}`);

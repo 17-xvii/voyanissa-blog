@@ -1430,6 +1430,44 @@ html.hb-dark .hb-chat-go { color: #7fd2f5; }
 html.hb-dark .hb-chat-orb { box-shadow: 0 6px 16px rgba(0, 0, 0, .45); }
 html.hb-dark .hb-chat-orb::after { border-color: rgba(127, 210, 245, .5); }
 
+/* 摄影作品集小模块卡片：复刻原圣诞小屋入口比例，暗房黑曜镜头 + 暖香槟金呼应 photo.shiq.me */
+.hb-photo-card { display: block; text-decoration: none; color: inherit; }
+.hb-photo-card .hb-card-title::before {
+  background: linear-gradient(180deg, #e6c68a, #9e7538);
+}
+.hb-card.hb-photo-card:focus-visible { outline: 2px solid #b58843; outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .hb-card.hb-photo-card:hover { outline-color: rgba(176, 132, 66, .58); }
+}
+html.hb-dark .hb-card.hb-photo-card:hover { outline-color: rgba(240, 216, 168, .62); }
+html.hb-dark .hb-card.hb-photo-card:focus-visible { outline-color: #f0d8a8; }
+.hb-photo-orb {
+  position: relative; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; color: #f7f1e3; font-size: 17px;
+  background: radial-gradient(120% 120% at 32% 24%, #4c515f 0%, #1d2029 56%, #090a0e 100%);
+  border: 1px solid rgba(230, 198, 138, .42);
+  box-shadow: 0 6px 16px rgba(18, 20, 28, .28);
+}
+.hb-photo-orb::after {
+  content: ''; position: absolute; inset: -5px; border-radius: 50%;
+  border: 1px solid rgba(176, 132, 66, .48);
+  animation: hbChatPing 2.8s cubic-bezier(.22,.61,.36,1) infinite;
+}
+.hb-photo-go {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 13px;
+  font-size: 12px; font-weight: 600; color: #966b2b;
+}
+.hb-photo-go i { font-size: 9px; transition: transform .3s cubic-bezier(.32,.72,0,1); }
+@media (hover: hover) and (pointer: fine) {
+  .hb-card.hb-photo-card:hover .hb-photo-go i { transform: translateX(2px); }
+}
+html.hb-dark .hb-photo-go { color: #f0d8a8; }
+html.hb-dark .hb-photo-orb {
+  border-color: rgba(240, 216, 168, .38);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .50);
+}
+html.hb-dark .hb-photo-orb::after { border-color: rgba(240, 216, 168, .52); }
+
 /* ============================================================
    2026-09-27 r95 中列「文章归档」索引
    最新文章那两张卡下面垫一张干净的一行一条索引。
